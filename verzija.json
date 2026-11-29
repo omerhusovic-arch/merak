@@ -1,6 +1,6 @@
 {
-  "versionCode": 34,
-  "versionName": "1.33",
-  "apk": "https://github.com/omerhusovic-arch/merak/releases/download/v1.33/Merak.apk",
-  "novo": "Radari tačniji: Merak upozorava samo kad ste na cesti koja vodi do radara — paralelna ulica, nadvožnjak i suprotni smjer se više ne javljaju, a ako skrenete prije radara, upozorenje nestane. Udaljenost se računa po cesti. Ispravljeno javljanje radara iza kamere. U tunelu natpis „Nema GPS signala“."
+  "versionCode": 35,
+  "versionName": "1.34",
+  "apk": "https://github.com/omerhusovic-arch/merak/releases/download/v1.34/Merak.apk",
+  "novo": "Kod radara sada oko 3 sekunde bipova koji završe tačno kod radara, umjesto dugog bipanja. „➕ Ovdje je radar“ pamti mjesto gdje ste kad pritisnete dugme — pritisnite ga kad ste tačno pored radara. Na ekranu „Otključaj“: uplata iz BiH na tekući račun ili iz inostranstva preko PayPala."
 }
