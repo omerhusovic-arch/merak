@@ -23,7 +23,11 @@ out body;
 """
 
 
-KES = os.path.join(os.environ.get("TEMP", "/tmp"), "merak-radari")
+KES = os.environ.get("MERAK_KES") or os.path.join(os.environ.get("TEMP", "/tmp"), "merak-radari")
+# Dokle se smije raditi (sekunde od pokretanja; 0 = bez granice). Na GitHubu se stane prije nego što on prekine posao,
+# da se gotove pločice sačuvaju i sljedeće pokretanje nastavi.
+ROK = int(os.environ.get("MERAK_ROK", "0"))
+POCETAK = time.time()
 
 
 def preuzmi():
@@ -42,8 +46,10 @@ def plocica(a, b, c, d, dubina=0):
     f = os.path.join(KES, o + ".json")
     if os.path.exists(f):
         return json.load(open(f, encoding="utf-8"))
+    provjeri_rok()
     el = upit(UPIT.format(o=o))
     if el is None:
+        provjeri_rok()
         if dubina >= 3:
             sys.exit(f"Pločica {o} ne prolazi — pokušajte kasnije (gotove su sačuvane).")
         # prevelika ili server zauzet → četiri manje
@@ -58,21 +64,28 @@ def plocica(a, b, c, d, dubina=0):
     return el
 
 
+def provjeri_rok():
+    if ROK and time.time() - POCETAK > ROK:
+        sys.exit("Isteklo vrijeme — gotove pločice su sačuvane, sljedeće pokretanje nastavlja.")
+
+
 def upit(tekst):
     """curl (Windows certifikati) — Pythonov urllib odbija neke servere zbog certifikata."""
     import subprocess
     for pokusaj in range(2):
-        for s in SERVERI:
-            r = subprocess.run(["curl", "-s", "--max-time", "200", "-A", "Merak-radari/1.0",
+        for s in list(SERVERI):
+            r = subprocess.run(["curl", "-s", "--connect-timeout", "15", "--max-time", "200", "-A", "Merak-radari/1.0",
                                 "--data-urlencode", "data@-", s], input=tekst.encode(), capture_output=True)
             t = r.stdout.decode("utf-8", "replace")
             try:
                 d = json.loads(t)
                 if "remark" in d and "error" in d["remark"].lower():
                     raise ValueError(d["remark"])   # prekinut upit — djelimični podaci NE valjaju
+                SERVERI.remove(s); SERVERI.insert(0, s)     # radi → prvi i sljedeći put
                 return d["elements"]
             except Exception as e:
                 poruka = str(e) if t.startswith("{") else (t.strip().splitlines() or ["(nema odgovora)"])[0]
+                SERVERI.remove(s); SERVERI.append(s)        # ne radi → na kraj reda
                 print("  ", s.split("/")[2], poruka[:80], file=sys.stderr, flush=True)
         time.sleep(15)
     return None

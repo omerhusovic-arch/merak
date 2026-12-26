@@ -1,7 +1,7 @@
 name: Obnovi bazu radara
 on:
   schedule:
-    - cron: "23 2 * * 1"     # ponedjeljkom u noći
+    - cron: "23 2 * * 1-4"   # ponedjeljkom u noći; uto–čet samo ako prethodne noći nije završeno
   workflow_dispatch:          # dugme "Run workflow"
 permissions:
   contents: write
@@ -13,7 +13,21 @@ jobs:
     timeout-minutes: 340
     steps:
       - uses: actions/checkout@v5
-      - run: python3 alati/obnovi.py
+      - uses: actions/cache/restore@v4      # pločice iz prekinutog pokušaja
+        with:
+          path: kes-radari
+          key: radari-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: radari-
+      - run: mkdir -p kes-radari && date -u > kes-radari/vrijeme.txt && python3 -u alati/obnovi.py
+        env:
+          MERAK_KES: ${{ github.workspace }}/kes-radari
+          MERAK_ROK: "16200"                # 4,5 h, pa se gotovo sačuva
+          MERAK_REDOVNO: ${{ github.event_name == 'schedule' && '1' || '' }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: kes-radari
+          key: radari-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Objavi
         env:
           GH_TOKEN: ${{ github.token }}

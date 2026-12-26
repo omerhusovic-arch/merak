@@ -1,11 +1,11 @@
 # Merak — obnavljanje baze radara iz OpenStreetMap-a (© OpenStreetMap saradnici, ODbL).
-# Pokreće ga GitHub jednom sedmično (.github/workflows/radari.yml); ručno: python alati/obnovi.py
+# Pokreće ga GitHub jednom sedmično; ako ne stigne, nastavi sljedeće noći (.github/workflows/radari.yml); ručno: python alati/obnovi.py
 #
 # 1) preuzme radare cijele Evrope (radari.py)
 # 2) putevi do kamera (Ex-YU) ostaju iz stare baze; samo novi i pomjereni radari dobiju nove (ceste.py)
 # 3) ako je baza nepotpuna — NIŠTA se ne mijenja i posao završi greškom (stara baza ostaje)
 # 4) upiše radari/radari.csv i datum u radari/baza.json (Merak preuzme bazu kad je datum noviji)
-import json, math, os, sys, time
+import glob, json, math, os, sys, time
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -82,7 +82,16 @@ def citaj(tekst):
     return [r.split(";") for r in tekst.splitlines() if r and not r.startswith("#")]
 
 
+def zavrsi():
+    """Baza je gotova: obriši sačuvane pločice, da sljedeće obnavljanje preuzme svježe podatke."""
+    for f in glob.glob(os.path.join(radari.KES, "*.json")): os.remove(f)
+
+
 def main():
+    sada = json.load(open(BAZA, encoding="utf-8"))
+    if os.environ.get("MERAK_REDOVNO") and "radara" in sada and \
+            sada["datum"][:10] > time.strftime("%Y-%m-%d", time.gmtime(time.time() - 5 * 86400)):
+        print("Baza je već obnovljena ove sedmice."); return
     stari_tekst = open(CSV, encoding="utf-8").read()
     stari = citaj(stari_tekst)
     novi = [r.split(";") for r in radari.redovi_baze()]
@@ -93,7 +102,7 @@ def main():
     dopuni(novi)
     novi.sort()
     if sorted(";".join(r) for r in novi) == sorted(";".join(r) for r in stari):
-        print("Nema promjena."); return
+        print("Nema promjena."); zavrsi(); return
     a, b = {kljuc(r) for r in stari}, {kljuc(r) for r in novi}
     baza = json.load(open(BAZA, encoding="utf-8"))
     baza["datum"] = novi_datum(baza["datum"], time.strftime("%Y-%m-%d"))
@@ -103,6 +112,7 @@ def main():
         f.writelines(";".join(r) + "\n" for r in novi)
     with open(BAZA, "w", encoding="utf-8", newline="\n") as f:
         json.dump(baza, f, ensure_ascii=False, indent=1)
+    zavrsi()
     print(f"{baza['datum']}: {len(novi)} radara, novih {len(b - a)}, uklonjenih {len(a - b)}", Counter(r[0] for r in novi))
 
 
