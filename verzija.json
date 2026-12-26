@@ -1,6 +1,11 @@
 {
-  "versionCode": 36,
-  "versionName": "1.35",
-  "apk": "https://github.com/omerhusovic-arch/merak/releases/download/v1.35/Merak.apk",
-  "novo": "Na ekranu „Otključaj“ sada možete zalijepiti cijelu poruku s ključem (iz Vibera, WhatsAppa ili e-pošte) — Merak sam pronađe ključ u njoj. Ako ključ ne odgovara, vidi se i kod uređaja za koji treba ključ."
+  "versionCode": 38,
+  "versionName": "1.37",
+  "apk": "https://github.com/omerhusovic-arch/merak/releases/download/v1.37/Merak.apk",
+  "novo": "• Šest jezika: bosanski, engleski, njemački, francuski, talijanski i španski (⚙ → Jezik).\n• Radio stanice svih evropskih država — u ⚙ izaberite koje želite.\n• Radari se ažuriraju preko interneta (dugme 🔄 Ažuriraj radare).\n• ➕ kad ste pored radara: Merak premjesti pogrešno ucrtan radar. ✖ uklanja radar kojeg više nema.",
+  "novo_en": "• Six languages (⚙ → Language).\n• Radio stations from all European countries — choose them in ⚙.\n• Speed cameras are updated over the internet.\n• ➕ next to a camera moves a wrongly mapped one, ✖ removes one that no longer exists.",
+  "novo_de": "• Sechs Sprachen (⚙ → Sprache).\n• Radiosender aus allen europäischen Ländern — Auswahl in ⚙.\n• Blitzer werden über das Internet aktualisiert.\n• ➕ neben einem Blitzer korrigiert die Position, ✖ entfernt ihn.",
+  "novo_fr": "• Six langues (⚙ → Langue).\n• Radios de tous les pays européens — à choisir dans ⚙.\n• Radars mis à jour par Internet.\n• ➕ à hauteur d’un radar corrige sa position, ✖ le retire.",
+  "novo_it": "• Sei lingue (⚙ → Lingua).\n• Stazioni radio di tutti i paesi europei — sceglile in ⚙.\n• Autovelox aggiornati via Internet.\n• ➕ accanto a un autovelox ne corregge la posizione, ✖ lo rimuove.",
+  "novo_es": "• Seis idiomas (⚙ → Idioma).\n• Emisoras de todos los países europeos: elígelas en ⚙.\n• Radares actualizados por Internet.\n• ➕ junto a un radar corrige su posición, ✖ lo quita."
 }
