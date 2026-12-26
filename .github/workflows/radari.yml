@@ -1,0 +1,28 @@
+name: Obnovi bazu radara
+on:
+  schedule:
+    - cron: "23 2 * * 1"     # ponedjeljkom u noći
+  workflow_dispatch:          # dugme "Run workflow"
+permissions:
+  contents: write
+  pages: write
+concurrency: radari
+jobs:
+  obnovi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 alati/obnovi.py
+      - name: Objavi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add radari
+          if git diff --cached --quiet; then echo "Nema promjena."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Baza radara $(python3 -c 'import json;print(json.load(open("radari/baza.json"))["datum"])')"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
